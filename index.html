@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkincareMart — ดูแลผิวด้วยธรรมชาติ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:      #F5EFE6;
+      --sand:       #E8D5B7;
+      --gold:       #C8A882;
+      --cocoa:      #8B6F5E;
+      --dark:       #4A3728;
+      --white:      #FDFAF6;
+      --text:       #3B2C22;
+      --text-light: #7A6255;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--cream);
+      color: var(--text);
+    }
+
+    /* NAV */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(245, 239, 230, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--sand);
+      padding: 0 60px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--dark);
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 400;
+      color: var(--text-light);
+      text-decoration: none;
+      letter-spacing: 0.3px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--dark); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .nav-actions a {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-actions a:hover { color: var(--dark); }
+
+    .btn-cart {
+      background: var(--dark);
+      color: var(--cream) !important;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.85rem !important;
+      transition: background 0.2s !important;
+    }
+
+    .btn-cart:hover { background: var(--cocoa) !important; }
+
+    /* HERO */
+    .hero {
+      min-height: 88vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 80px 60px;
+      gap: 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 60% at 70% 50%, rgba(200,168,130,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(139,111,94,0.10) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-text { position: relative; z-index: 1; }
+
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--cocoa);
+      margin-bottom: 20px;
+      padding: 6px 16px;
+      background: var(--sand);
+      border-radius: 40px;
+    }
+
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 4vw, 3.6rem);
+      line-height: 1.2;
+      color: var(--dark);
+      margin-bottom: 20px;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--cocoa);
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--text-light);
+      line-height: 1.75;
+      max-width: 440px;
+      margin-bottom: 36px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--dark);
+      color: var(--cream);
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { background: var(--cocoa); transform: translateY(-1px); }
+
+    .btn-outline {
+      border: 1.5px solid var(--cocoa);
+      color: var(--cocoa);
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover { background: var(--cocoa); color: var(--white); }
+
+    /* HERO IMAGE GRID */
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 200px 200px;
+      gap: 14px;
+    }
+
+    .hero-card {
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--sand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      transition: transform 0.3s;
+    }
+
+    .hero-card:hover { transform: scale(1.02); }
+    .hero-card:nth-child(1) { grid-row: span 2; border-radius: 24px; font-size: 4rem; background: linear-gradient(135deg, #E8D5B7, #C8A882); }
+    .hero-card:nth-child(2) { background: linear-gradient(135deg, #F0E6D3, #D4B896); }
+    .hero-card:nth-child(3) { background: linear-gradient(135deg, #DBC9A8, #C8A882); }
+
+    /* TRUST BAR */
+    .trust-bar {
+      background: var(--dark);
+      color: var(--sand);
+      padding: 16px 60px;
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+    }
+
+    .trust-item { display: flex; align-items: center; gap: 8px; }
+
+    /* SECTION */
+    section { padding: 80px 60px; }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--cocoa);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      color: var(--dark);
+      margin-bottom: 8px;
+    }
+
+    .section-sub {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      margin-bottom: 44px;
+    }
+
+    /* CATEGORIES */
+    .categories { background: var(--white); }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .cat-card {
+      background: var(--cream);
+      border-radius: 18px;
+      padding: 32px 24px;
+      text-align: center;
+      text-decoration: none;
+      color: var(--text);
+      border: 1.5px solid transparent;
+      transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cat-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(74,55,40,0.08);
+    }
+
+    .cat-icon { font-size: 2.4rem; margin-bottom: 14px; display: block; }
+    .cat-name { font-weight: 500; font-size: 0.95rem; margin-bottom: 4px; }
+    .cat-count { font-size: 0.8rem; color: var(--text-light); }
+
+    /* PRODUCTS */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .product-card {
+      background: var(--white);
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid var(--sand);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(74,55,40,0.1);
+    }
+
+    .product-img {
+      height: 200px;
+      background: linear-gradient(135deg, var(--sand), var(--gold));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+    }
+
+    .product-info { padding: 18px; }
+    .product-brand { font-size: 0.75rem; color: var(--cocoa); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .product-name { font-weight: 500; font-size: 0.95rem; margin-bottom: 10px; line-height: 1.4; }
+
+    .product-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .product-price { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--dark); }
+
+    .btn-add {
+      background: var(--dark);
+      color: var(--cream);
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover { background: var(--cocoa); }
+
+    /* BANNER */
+    .banner {
+      background: linear-gradient(135deg, var(--dark) 0%, var(--cocoa) 100%);
+      border-radius: 24px;
+      margin: 0 60px;
+      padding: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .banner-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      color: var(--cream);
+      margin-bottom: 10px;
+    }
+
+    .banner-text p { color: var(--sand); font-size: 0.95rem; line-height: 1.6; max-width: 420px; }
+
+    .btn-banner {
+      background: var(--cream);
+      color: var(--dark);
+      padding: 14px 32px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-banner:hover { background: var(--sand); }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      color: var(--sand);
+      padding: 60px;
+      margin-top: 80px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 40px;
+      margin-bottom: 48px;
+    }
+
+    .footer-brand-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: var(--cream);
+      margin-bottom: 12px;
+    }
+
+    .footer-desc { font-size: 0.85rem; color: var(--gold); line-height: 1.7; max-width: 240px; }
+
+    .footer-col h4 { font-size: 0.8rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cream); margin-bottom: 16px; }
+
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+    .footer-col ul a { font-size: 0.85rem; color: var(--gold); text-decoration: none; transition: color 0.2s; }
+    .footer-col ul a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(200,168,130,0.2);
+      padding-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--cocoa);
+    }
+
+    @media (max-width: 900px) {
+      nav { padding: 0 24px; }
+      .hero { grid-template-columns: 1fr; padding: 60px 24px; }
+      .hero-visual { display: none; }
+      section { padding: 60px 24px; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .banner { margin: 0 24px; padding: 40px 30px; flex-direction: column; }
+      footer { padding: 40px 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .trust-bar { gap: 24px; padding: 16px 24px; flex-wrap: wrap; justify-content: center; }
+      .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">🌿 SkincareMart</a>
+    <ul class="nav-links">
+      <li><a href="#">หน้าแรก</a></li>
+      <li><a href="products.html">สินค้าทั้งหมด</a></li>
+      <li><a href="#">หมวดหมู่</a></li>
+      <li><a href="#">เกี่ยวกับเรา</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a href="login.html">เข้าสู่ระบบ</a>
+      <a href="register.html">สมัครสมาชิก</a>
+      <a href="cart.html" class="btn-cart">🛒 ตะกร้า</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <span class="hero-eyebrow">✦ Natural Skincare Collection</span>
+      <h1 class="hero-title">ดูแลผิวด้วย<br/><em>ความอ่อนโยน</em><br/>จากธรรมชาติ</h1>
+      <p class="hero-desc">รวบรวมผลิตภัณฑ์สกินแคร์คัดสรรมาเพื่อผิวที่ดีของคุณ สัมผัสความนุ่มนวลที่มาพร้อมกับส่วนผสมจากธรรมชาติอย่างแท้จริง</p>
+      <div class="hero-btns">
+        <a href="products.html" class="btn-primary">ดูสินค้าทั้งหมด</a>
+        <a href="#categories" class="btn-outline">เลือกหมวดหมู่</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card">🌿</div>
+      <div class="hero-card">🫧</div>
+      <div class="hero-card">🌸</div>
+    </div>
+  </section>
+
+  <!-- TRUST BAR -->
+  <div class="trust-bar">
+    <div class="trust-item">✦ <span>จัดส่งฟรีเมื่อซื้อครบ 500 บาท</span></div>
+    <div class="trust-item">✦ <span>สินค้าแท้ 100%</span></div>
+    <div class="trust-item">✦ <span>คืนสินค้าได้ภายใน 7 วัน</span></div>
+    <div class="trust-item">✦ <span>ปลอดภัย ไร้สารอันตราย</span></div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <section class="categories" id="categories">
+    <p class="section-label">หมวดหมู่สินค้า</p>
+    <h2 class="section-title">เลือกตามความต้องการผิว</h2>
+    <p class="section-sub">ผลิตภัณฑ์สำหรับทุกประเภทผิว คัดสรรเฉพาะวัตถุดิบคุณภาพสูง</p>
+    <div class="cat-grid">
+      <a href="products.html" class="cat-card">
+        <span class="cat-icon">🧴</span>
+        <div class="cat-name">มอยส์เจอร์ไรเซอร์</div>
+        <div class="cat-count">24 รายการ</div>
+      </a>
+      <a href="products.html" class="cat-card">
+        <span class="cat-icon">✨</span>
+        <div class="cat-name">เซรั่มบำรุง</div>
+        <div class="cat-count">18 รายการ</div>
+      </a>
+      <a href="products.html" class="cat-card">
+        <span class="cat-icon">☀️</span>
+        <div class="cat-name">กันแดด</div>
+        <div class="cat-count">12 รายการ</div>
+      </a>
+      <a href="products.html" class="cat-card">
+        <span class="cat-icon">🌙</span>
+        <div class="cat-name">ครีมกลางคืน</div>
+        <div class="cat-count">15 รายการ</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section>
+    <p class="section-label">สินค้าแนะนำ</p>
+    <h2 class="section-title">ยอดนิยมในขณะนี้</h2>
+    <p class="section-sub">สินค้าขายดีที่ลูกค้าเลือกมากที่สุด</p>
+    <div class="product-grid">
+      <div class="product-card">
+        <div class="product-img">🌿</div>
+        <div class="product-info">
+          <div class="product-brand">Natural Lab</div>
+          <div class="product-name">Aloe Vera Hydrating Cream บำรุงผิวหน้า</div>
+          <div class="product-bottom">
+            <span class="product-price">฿390</span>
+            <button class="btn-add">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img">🫧</div>
+        <div class="product-info">
+          <div class="product-brand">Glow Ritual</div>
+          <div class="product-name">Vitamin C Brightening Serum เซรั่มวิตามินซี</div>
+          <div class="product-bottom">
+            <span class="product-price">฿590</span>
+            <button class="btn-add">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img">☀️</div>
+        <div class="product-info">
+          <div class="product-brand">SunShield</div>
+          <div class="product-name">Daily Sunscreen SPF50+ PA++++ กันแดด</div>
+          <div class="product-bottom">
+            <span class="product-price">฿450</span>
+            <button class="btn-add">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img">🌸</div>
+        <div class="product-info">
+          <div class="product-brand">Rose Petal</div>
+          <div class="product-name">Rose Water Toner โทนเนอร์กุหลาบ</div>
+          <div class="product-bottom">
+            <span class="product-price">฿280</span>
+            <button class="btn-add">+</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANNER -->
+  <div class="banner">
+    <div class="banner-text">
+      <h2>สมัครสมาชิกวันนี้<br/>รับส่วนลด 15%</h2>
+      <p>เข้าร่วมเป็นสมาชิก SkincareMart และรับโปรโมชั่นพิเศษ รวมถึงข้อเสนอสมาชิกเฉพาะตลอดทั้งปี</p>
+    </div>
+    <a href="register.html" class="btn-banner">สมัครสมาชิกฟรี →</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">🌿 SkincareMart</div>
+        <p class="footer-desc">ร้านค้าออนไลน์สำหรับผลิตภัณฑ์สกินแคร์คุณภาพ คัดสรรสิ่งที่ดีที่สุดเพื่อผิวของคุณ</p>
+      </div>
+      <div class="footer-col">
+        <h4>สินค้า</h4>
+        <ul>
+          <li><a href="#">มอยส์เจอร์ไรเซอร์</a></li>
+          <li><a href="#">เซรั่ม</a></li>
+          <li><a href="#">กันแดด</a></li>
+          <li><a href="#">ครีมกลางคืน</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>บัญชีของฉัน</h4>
+        <ul>
+          <li><a href="login.html">เข้าสู่ระบบ</a></li>
+          <li><a href="register.html">สมัครสมาชิก</a></li>
+          <li><a href="#">ประวัติการสั่งซื้อ</a></li>
+          <li><a href="#">ตะกร้าสินค้า</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>ช่วยเหลือ</h4>
+        <ul>
+          <li><a href="#">วิธีสั่งซื้อ</a></li>
+          <li><a href="#">นโยบายคืนสินค้า</a></li>
+          <li><a href="#">ติดต่อเรา</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

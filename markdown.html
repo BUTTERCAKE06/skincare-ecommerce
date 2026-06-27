@@ -1,0 +1,305 @@
+# เอกสารวิเคราะห์และออกแบบระบบ (Analysis & Design Document)
+**โครงการ:** ระบบร้านค้าออนไลน์สำหรับจำหน่ายสกินแคร์ (SkincareMart E-Commerce System)  
+**วิชา:** CSI204 ดิจิทัลแพลตฟอร์มสำหรับพัฒนาซอฟต์แวร์  
+
+---
+
+## 1. บทนำ (Introduction)
+
+ระบบ **SkincareMart** เป็นแพลตฟอร์มอีคอมเมิร์ซสำหรับจำหน่ายผลิตภัณฑ์ดูแลผิวพรรณพัฒนาด้วย HTML, CSS, JavaScript, Node.js และ MySQL โดยมีวัตถุประสงค์หลักเพื่อให้ผู้ใช้งานสามารถเลือกซื้อสินค้าได้อย่างสะดวก และผู้ดูแลระบบสามารถบริหารจัดการข้อมูลสินค้าและคำสั่งซื้อได้อย่างมีประสิทธิภาพ
+
+---
+
+## 2. การวิเคราะห์ระบบ (System Analysis)
+
+### 2.1 ผู้ใช้งานระบบ (System Actors)
+
+| ผู้ใช้งาน | บทบาท |
+|---|---|
+| **ลูกค้า (Customer)** | สมัครสมาชิก, เข้าสู่ระบบ, ค้นหาและสั่งซื้อสินค้า, ติดตามคำสั่งซื้อ |
+| **แอดมิน (Admin)** | จัดการสินค้า, หมวดหมู่, คำสั่งซื้อ และข้อมูลสมาชิก |
+
+### 2.2 ความต้องการด้านฟังก์ชัน (Functional Requirements)
+#### ฝั่งลูกค้า
+| ฟังก์ชัน | รายละเอียด |
+|---|---|
+| สมัครสมาชิก | สร้างบัญชีผู้ใช้ใหม่พร้อมยืนยันข้อมูล |
+| เข้าสู่ระบบ | ล็อกอินด้วยอีเมลและรหัสผ่านอย่างปลอดภัย |
+| ค้นหาสินค้า | ค้นหาและกรองสินค้าตามหมวดหมู่หรือชื่อสินค้า |
+| ตะกร้าสินค้า | เพิ่ม ลบ และปรับจำนวนสินค้าในตะกร้า |
+| สั่งซื้อสินค้า | ยืนยันคำสั่งซื้อพร้อมระบุที่อยู่จัดส่ง |
+| ติดตามคำสั่งซื้อ | ตรวจสอบสถานะและประวัติการสั่งซื้อ |
+#### ฝั่งแอดมิน
+| ฟังก์ชัน | รายละเอียด |
+|---|---|
+| จัดการสินค้า | เพิ่ม แก้ไข ลบข้อมูลสินค้าและรูปภาพ |
+| จัดการหมวดหมู่ | สร้างและจัดกลุ่มหมวดหมู่สินค้า |
+| จัดการคำสั่งซื้อ | ดูรายการและอัปเดตสถานะคำสั่งซื้อ |
+| จัดการสมาชิก | ดูและจัดการข้อมูลผู้ใช้งานในระบบ |
+
+### 2.3 ความต้องการเชิงคุณภาพ (Non-Functional Requirements)
+
+| ด้าน | รายละเอียด |
+|---|---|
+| **Security** | เข้ารหัสรหัสผ่านด้วย Hash, ป้องกัน SQL Injection, ใช้ Session-based Authentication |
+| **Usability** | Responsive Design รองรับทุกขนาดหน้าจอ, UI เรียบง่ายใช้งานได้ทันที |
+
+---
+
+## 3. สถาปัตยกรรมระบบ (System Architecture)
+
+ระบบใช้รูปแบบ **3-Tier Architecture** แบ่งออกเป็น 3 ชั้น ได้แก่ Presentation Layer, Application Layer และ Data Layer
+
+### 3.1 ภาพรวมสถาปัตยกรรม (Architecture Overview)
+
+```mermaid
+graph TD
+    subgraph Clients["Clients"]
+        CU["ลูกค้า / Customer"]
+        AD["แอดมิน / Admin"]
+    end
+
+    subgraph Frontend["Presentation Layer — Frontend"]
+        FE["HTML5 + CSS3 + JavaScript"]
+    end
+
+    subgraph Backend["Application Layer — Backend"]
+        BE[Node.js / Express]
+        AUTH[Authentication]
+    end
+
+    subgraph Database["Data Layer — Database"]
+        DB[("MySQL Database")]
+    end
+
+    CU -->|HTTP Request| FE
+    AD -->|HTTP Request| FE
+    FE -->|API Call| BE
+    BE --- AUTH
+    BE -->|SQL Query| DB
+    DB -->|Result Set| BE
+    BE -->|JSON Response| FE
+```
+
+### 3.2 Request Flow Diagram
+
+```mermaid
+sequenceDiagram
+    actor C as ลูกค้า
+    participant FE as Frontend (Browser)
+    participant BE as Backend (Node.js)
+    participant DB as Database (MySQL)
+
+    C->>FE: เปิดหน้าเว็บ / เข้าสู่ระบบ
+    FE->>BE: POST /api/login (email, password)
+    BE->>DB: SELECT user WHERE email = ?
+    DB-->>BE: User record
+    BE-->>FE: JWT Token / Session ID
+    FE-->>C: เข้าสู่หน้าหลัก
+
+    C->>FE: เพิ่มสินค้าลงตะกร้า
+    FE->>BE: POST /api/cart (product_id, qty)
+    BE->>DB: INSERT INTO cart
+    DB-->>BE: Success
+    BE-->>FE: Cart updated
+    FE-->>C: แสดงตะกร้าสินค้า
+
+    C->>FE: ยืนยันคำสั่งซื้อ
+    FE->>BE: POST /api/orders
+    BE->>DB: INSERT INTO orders + order_items
+    DB-->>BE: Order ID
+    BE-->>FE: Order confirmation
+    FE-->>C: แสดงหน้ายืนยันคำสั่งซื้อ
+```
+
+---
+
+## 4. การออกแบบฐานข้อมูล (Database Design)
+
+### 4.1 Entity Relationship Diagram (ERD)
+
+```mermaid
+erDiagram
+    USERS {
+        int id PK
+        varchar username
+        varchar email
+        varchar password_hash
+        varchar address
+        varchar phone
+        timestamp created_at
+    }
+
+    CATEGORIES {
+        int id PK
+        varchar name
+        text description
+    }
+
+    PRODUCTS {
+        int id PK
+        int category_id FK
+        varchar name
+        text description
+        decimal price
+        int stock_quantity
+        varchar image_url
+        timestamp created_at
+    }
+
+    CART {
+        int id PK
+        int user_id FK
+        int product_id FK
+        int quantity
+        timestamp added_at
+    }
+
+    ORDERS {
+        int id PK
+        int user_id FK
+        decimal total_amount
+        varchar status
+        varchar shipping_address
+        timestamp ordered_at
+    }
+
+    ORDER_ITEMS {
+        int id PK
+        int order_id FK
+        int product_id FK
+        int quantity
+        decimal unit_price
+    }
+
+    PAYMENTS {
+        int id PK
+        int order_id FK
+        decimal amount
+        varchar method
+        varchar status
+        timestamp paid_at
+    }
+
+    USERS ||--o{ CART : "มี"
+    USERS ||--o{ ORDERS : "สั่งซื้อ"
+    CATEGORIES ||--o{ PRODUCTS : "จัดกลุ่ม"
+    PRODUCTS ||--o{ CART : "อยู่ใน"
+    PRODUCTS ||--o{ ORDER_ITEMS : "ประกอบด้วย"
+    ORDERS ||--o{ ORDER_ITEMS : "มีรายการ"
+    ORDERS ||--|| PAYMENTS : "ชำระโดย"
+```
+
+### 4.2 รายละเอียดตารางฐานข้อมูล (Table Descriptions)
+
+| ตาราง | หน้าที่ | Primary Key |
+|---|---|---|
+| `users` | เก็บข้อมูลผู้ใช้งานและสมาชิก | `id` |
+| `categories` | หมวดหมู่สินค้า | `id` |
+| `products` | ข้อมูลสินค้าสกินแคร์ | `id` |
+| `cart` | ตะกร้าสินค้าชั่วคราว | `id` |
+| `orders` | คำสั่งซื้อของลูกค้า | `id` |
+| `order_items` | รายการสินค้าในแต่ละคำสั่งซื้อ | `id` |
+| `payments` | ข้อมูลการชำระเงิน | `id` |
+
+---
+
+## 5. การออกแบบ Use Case (Use Case Design)
+
+### 5.1 Use Case Diagram
+
+```mermaid
+graph LR
+    subgraph System["🛒 SkincareMart System"]
+        UC1["สมัครสมาชิก"]
+        UC2["เข้าสู่ระบบ"]
+        UC3["ค้นหาสินค้า"]
+        UC4["เพิ่มสินค้าลงตะกร้า"]
+        UC5["สั่งซื้อสินค้า"]
+        UC6["ติดตามคำสั่งซื้อ"]
+        UC7["จัดการสินค้า"]
+        UC8["จัดการคำสั่งซื้อ"]
+        UC9["จัดการสมาชิก"]
+        UC10["จัดการหมวดหมู่"]
+    end
+
+    CUST["ลูกค้า"]
+    ADMIN["แอดมิน"]
+
+    CUST --- UC1
+    CUST --- UC2
+    CUST --- UC3
+    CUST --- UC4
+    CUST --- UC5
+    CUST --- UC6
+
+    ADMIN --- UC2
+    ADMIN --- UC7
+    ADMIN --- UC8
+    ADMIN --- UC9
+    ADMIN --- UC10
+```
+
+---
+
+## 6. โครงสร้างโปรเจกต์ (Project Structure)
+
+```
+skincare-ecommerce/
+│
+├── index.html               # หน้าแรกของเว็บไซต์
+├── login.html               # หน้าเข้าสู่ระบบ
+├── register.html            # หน้าสมัครสมาชิก
+├── products.html            # หน้ารายการสินค้า
+├── product_detail.html      # หน้ารายละเอียดสินค้า
+├── cart.html                # หน้าตะกร้าสินค้า
+├── checkout.html            # หน้าชำระเงิน
+│
+├── admin/                   # ส่วนจัดการระบบหลังบ้าน
+│   ├── dashboard.html       # หน้าภาพรวมระบบ
+│   ├── products.html        # จัดการสินค้า
+│   └── orders.html          # จัดการคำสั่งซื้อ
+│
+├── assets/                  # ไฟล์ static
+│   ├── css/                 # Stylesheets
+│   ├── js/                  # Scripts
+│   └── images/              # รูปภาพสินค้า
+│
+├── routes/                  # Node.js API Routes
+│   ├── auth.js              # เส้นทาง Authentication
+│   ├── products.js          # เส้นทาง Products API
+│   ├── cart.js              # เส้นทาง Cart API
+│   └── orders.js            # เส้นทาง Orders API
+│
+├── db.js                    # Database Connection Manager
+├── server.js                # Entry point ของ Node.js
+└── README.md                # เอกสารโครงงาน
+```
+
+---
+
+## 7. หลักการออกแบบซอฟต์แวร์ที่ใช้ (Design Principles)
+
+| การนำไปใช้ในโครงงาน |
+|---|---|
+|แยก Frontend, Backend, และ Database ออกจากกันชัดเจนตาม 3-Tier Architecture |
+|แต่ละไฟล์รับผิดชอบงานเดียว เช่น `db.js` จัดการเฉพาะการเชื่อมต่อฐานข้อมูล |
+|แยก Route แต่ละส่วน (auth, products, cart, orders) เป็น module ย่อย |
+|สร้าง reusable components สำหรับ UI ที่ใช้ซ้ำ เช่น Navbar และ Footer |
+
+---
+
+## 8. เทคโนโลยีที่ใช้ (Technologies Used)
+
+| หมวดหมู่ | เทคโนโลยี | วัตถุประสงค์ |
+|---|---|---|
+| Frontend | HTML5, CSS3, JavaScript | 
+| Backend | Node.js + Express | 
+| Database | MySQL | 
+| Version Control | Git + GitHub + SourceTree | 
+
+---
+
+<p align="center">
+  เอกสาร Analysis & Design | โครงงานวิชา CSI204 |
+</p>
